@@ -1,25 +1,35 @@
 import torch
 
 
+def _pad_1d(tensors: list[torch.Tensor], pad_value: float = 0.0) -> torch.Tensor:
+    max_len = max(t.shape[-1] for t in tensors)
+    output = torch.full((len(tensors), tensors[0].shape[0], max_len), pad_value)
+    for i, tensor in enumerate(tensors):
+        output[i, :, : tensor.shape[-1]] = tensor
+    return output
+
+
 def collate_fn(dataset_items: list[dict]):
-    """
-    Collate and pad fields in the dataset items.
-    Converts individual items into a batch.
-
-    Args:
-        dataset_items (list[dict]): list of objects from
-            dataset.__getitem__.
-    Returns:
-        result_batch (dict[Tensor]): dict, containing batch-version
-            of the tensors.
-    """
-
     result_batch = {}
 
-    # example of collate_fn
-    result_batch["data_object"] = torch.vstack(
-        [elem["data_object"] for elem in dataset_items]
-    )
-    result_batch["labels"] = torch.tensor([elem["labels"] for elem in dataset_items])
+    if "waveform" in dataset_items[0]:
+        result_batch["waveform"] = _pad_1d([item["waveform"] for item in dataset_items])
+        result_batch["waveform_length"] = torch.tensor(
+            [item["waveform_length"] for item in dataset_items], dtype=torch.long
+        )
+
+    if "melspec" in dataset_items[0]:
+        result_batch["melspec"] = _pad_1d([item["melspec"] for item in dataset_items])
+        result_batch["melspec_length"] = torch.tensor(
+            [item["melspec_length"] for item in dataset_items], dtype=torch.long
+        )
+
+    if "labels" in dataset_items[0]:
+        result_batch["labels"] = torch.tensor([elem["labels"] for elem in dataset_items])
+
+    if "data_object" in dataset_items[0]:
+        result_batch["data_object"] = torch.vstack(
+            [elem["data_object"] for elem in dataset_items]
+        )
 
     return result_batch

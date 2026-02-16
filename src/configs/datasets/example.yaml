@@ -1,29 +1,18 @@
 train:
-  _target_: torch.utils.data.ConcatDataset # we can concat datasets if we want to
-  datasets:
-    - _target_: src.datasets.ExampleDataset
-      input_length: 1024
-      dataset_length: 15
-      n_classes: 10
-      name: "train15"
-      instance_transforms: ${transforms.instance_transforms.train}
-    - _target_: src.datasets.ExampleDataset
-      input_length: 1024
-      dataset_length: 20
-      n_classes: 10
-      name: "train20"
-      instance_transforms: ${transforms.instance_transforms.train}
+  _target_: src.datasets.VocoderDataset
+  dataset_length: 512
+  sample_rate: 22050
+  n_mels: 80
+  segment_size: 8192
 val:
-  _target_: src.datasets.ExampleDataset
-  input_length: 1024
-  dataset_length: 15
-  n_classes: 10
-  name: "val"
-  instance_transforms: ${transforms.instance_transforms.inference}
+  _target_: src.datasets.VocoderDataset
+  dataset_length: 64
+  sample_rate: 22050
+  n_mels: 80
+  segment_size: 8192
 test:
-  _target_: src.datasets.ExampleDataset
-  input_length: 1024
-  dataset_length: 15
-  n_classes: 10
-  name: "test"
-  instance_transforms: ${transforms.instance_transforms.inference}
+  _target_: src.datasets.VocoderDataset
+  dataset_length: 64
+  sample_rate: 22050
+  n_mels: 80
+  segment_size: 8192

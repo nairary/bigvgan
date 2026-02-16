@@ -1,21 +1,11 @@
 device: "auto"
-train: # metrics that are calculated during training
-  - _target_: src.metrics.ExampleMetric
-    metric:
-      _target_: torchmetrics.classification.MulticlassAccuracy
-      num_classes: 10
-    device: ${metrics.device}
-    name: "TRAIN_MulticlassAccuracy" # just an example to see difference
-inference: # metrics that are calculated during inference (eval)
-  - _target_: src.metrics.ExampleMetric
-    metric:
-      _target_: torchmetrics.classification.MulticlassAccuracy
-      num_classes: 10
-    device: ${metrics.device}
-    name: "MulticlassAccuracy"
-  - _target_: src.metrics.ExampleMetric
-    metric:
-      _target_: torchmetrics.classification.MulticlassAccuracy
-      num_classes: 10
-    device: ${metrics.device}
-    name: "MulticlassAccuracy2.0"
+train:
+  - _target_: src.metrics.MelL1Metric
+    sample_rate: 22050
+    n_mels: 80
+    name: "TRAIN_MelL1"
+inference:
+  - _target_: src.metrics.MelL1Metric
+    sample_rate: 22050
+    n_mels: 80
+    name: "MelL1"

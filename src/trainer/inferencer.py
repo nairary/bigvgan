@@ -129,25 +129,20 @@ class Inferencer(BaseTrainer):
         # Some saving logic. This is an example
         # Use if you need to save predictions on disk
 
-        batch_size = batch["logits"].shape[0]
+        output_key = "waveform_hat" if "waveform_hat" in batch else "logits"
+        batch_size = batch[output_key].shape[0]
         current_id = batch_idx * batch_size
 
         for i in range(batch_size):
-            # clone because of
-            # https://github.com/pytorch/pytorch/issues/1995
-            logits = batch["logits"][i].clone()
-            label = batch["labels"][i].clone()
-            pred_label = logits.argmax(dim=-1)
-
             output_id = current_id + i
+            output = {"prediction": batch[output_key][i].detach().cpu()}
 
-            output = {
-                "pred_label": pred_label,
-                "label": label,
-            }
+            if "waveform" in batch:
+                output["target"] = batch["waveform"][i].detach().cpu()
+            if "labels" in batch:
+                output["label"] = batch["labels"][i].detach().cpu()
 
             if self.save_path is not None:
-                # you can use safetensors or other lib here
                 torch.save(output, self.save_path / part / f"output_{output_id}.pth")
 
         return batch

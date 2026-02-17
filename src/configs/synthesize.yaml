@@ -1,0 +1,14 @@
+defaults:
+  - model: baseline
+  - datasets: custom_dir
+  - dataloader: example
+  - transforms: vocoder
+  - _self_
+
+synthesize:
+  from_pretrained: null
+  output_dir: "synthesized"
+  partition: "test"
+  device: auto
+  device_tensors: ["melspec", "melspec_length"]
+  seed: 1

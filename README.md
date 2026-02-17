@@ -143,3 +143,58 @@ This repository is based on a heavily modified fork of [pytorch-template](https:
 ## License
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](/LICENSE)
+
+
+## Vocoder inference on custom directories (e.g., RUSLAN)
+
+Directory format expected by `CustomDirDataset`:
+
+```
+<NameOfTheDirectoryWithUtterances>/
+├── audio/
+│   ├── file1.wav
+│   └── ...
+└── transcriptions/
+    ├── file1.txt
+    └── ...
+```
+
+Run synthesis from mel-spectrograms extracted from ground-truth audio (resynthesis):
+
+```bash
+python3 synthesize.py \
+  datasets=custom_dir \
+  datasets.test.data_dir=/path/to/ruslan/test \
+  synthesize.partition=test \
+  synthesize.from_pretrained=/path/to/checkpoint.pth \
+  synthesize.output_dir=data/saved/ruslan_synth
+```
+
+You can point `datasets.train.data_dir`, `datasets.val.data_dir`, and `datasets.test.data_dir` to your train/val/test splits respectively.
+
+
+Recommended order of actions:
+
+1. Prepare RUSLAN split directories in template format (`audio/` and `transcriptions/`) for `train`, `val`, `test`.
+2. Start training with Hydra overrides for dataset paths:
+
+```bash
+python3 train.py -cn=baseline \
+  datasets=custom_dir \
+  datasets.train.data_dir=/path/to/ruslan/train \
+  datasets.val.data_dir=/path/to/ruslan/val \
+  datasets.test.data_dir=/path/to/ruslan/test
+```
+
+3. After training, run vocoder resynthesis on the test split:
+
+```bash
+python3 synthesize.py \
+  datasets=custom_dir \
+  datasets.test.data_dir=/path/to/ruslan/test \
+  synthesize.partition=test \
+  synthesize.from_pretrained=/path/to/model_best.pth \
+  synthesize.output_dir=data/saved/ruslan_synth
+```
+
+4. Compare generated `*.wav` from `synthesize.output_dir` with originals from `audio/` using matched filenames.

@@ -32,4 +32,13 @@ def collate_fn(dataset_items: list[dict]):
             [elem["data_object"] for elem in dataset_items]
         )
 
+    if "utt_id" in dataset_items[0]:
+        result_batch["utt_id"] = [item["utt_id"] for item in dataset_items]
+
+    if "audio_path" in dataset_items[0]:
+        result_batch["audio_path"] = [item["audio_path"] for item in dataset_items]
+
+    if "transcription" in dataset_items[0]:
+        result_batch["transcription"] = [item.get("transcription", "") for item in dataset_items]
+
     return result_batch

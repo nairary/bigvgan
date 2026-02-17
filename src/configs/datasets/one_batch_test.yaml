@@ -1,0 +1,18 @@
+train:
+  _target_: src.datasets.VocoderDataset
+  dataset_length: 1
+  sample_rate: 22050
+  n_mels: 80
+  segment_size: 8192
+val:
+  _target_: src.datasets.VocoderDataset
+  dataset_length: 1
+  sample_rate: 22050
+  n_mels: 80
+  segment_size: 8192
+test:
+  _target_: src.datasets.VocoderDataset
+  dataset_length: 1
+  sample_rate: 22050
+  n_mels: 80
+  segment_size: 8192

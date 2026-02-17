@@ -1,0 +1,46 @@
+defaults:
+  - model: baseline
+  - writer: wandb
+  - metrics: example
+  - datasets: one_batch_test
+  - dataloader: example
+  - transforms: vocoder
+  - _self_
+
+optimizer:
+  _target_: torch.optim.AdamW
+  lr: 2e-4
+  betas: [0.8, 0.99]
+
+lr_scheduler:
+  _target_: torch.optim.lr_scheduler.ExponentialLR
+  gamma: 0.999
+
+loss_function:
+  _target_: src.loss.VocoderLoss
+  sample_rate: 22050
+  n_mels: 80
+  waveform_weight: 1.0
+  mel_weight: 45.0
+  stft_weight: 2.5
+
+trainer:
+  log_step: 1
+  n_epochs: 1
+  epoch_len: 1
+  device_tensors: ["waveform", "melspec", "waveform_length", "melspec_length"]
+  resume_from: null
+  device: auto
+  override: False
+  monitor: "min val_MelL1"
+  save_period: 1
+  early_stop: 1
+  save_dir: "saved"
+  seed: 1
+
+dataloader:
+  batch_size: 1
+
+writer:
+  mode: offline
+  run_name: one_batch_test
